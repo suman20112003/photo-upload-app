@@ -15,7 +15,8 @@ const ImageGallery = ({ refreshTrigger }) => {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.get('https://photo-upload-app-d6pf.onrender.com/api/images');
+      const apiUrl = process.env.REACT_APP_API_URL || 'https://photo-upload-app-d6pf.onrender.com/api';
+      const response = await axios.get(`${apiUrl}/images`);
       setImages(response.data.images || []);
     } catch (error) {
       setError('Error fetching images: ' + error.message);
@@ -28,7 +29,8 @@ const ImageGallery = ({ refreshTrigger }) => {
   const handleDelete = async (imageId) => {
     if (window.confirm('Are you sure you want to delete this image?')) {
       try {
-        await axios.delete(`https://photo-upload-app-d6pf.onrender.com/api/images/${imageId}`);
+        const apiUrl = process.env.REACT_APP_API_URL || 'https://photo-upload-app-d6pf.onrender.com/api';
+        await axios.delete(`${apiUrl}/images/${imageId}`);
         setImages(images.filter((img) => img.id !== imageId));
       } catch (error) {
         setError('Error deleting image: ' + error.message);

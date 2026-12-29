@@ -25,7 +25,8 @@ const ImageUpload = ({ onImageUploaded }) => {
     formData.append('image', selectedFile);
 
     try {
-      const response = await axios.post('https://photo-upload-app-d6pf.onrender.com/api/upload', formData, {
+      const apiUrl = process.env.REACT_APP_API_URL || 'https://photo-upload-app-d6pf.onrender.com/api';
+      const response = await axios.post(`${apiUrl}/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
