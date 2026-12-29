@@ -58,55 +58,78 @@ let images = [];
 
 // Routes
 
-// Upload image to imgBB
-app.post('/api/upload', upload.single('image'), async (req, res) => {
+// Upload image(s) to imgBB (supports single or multiple)
+app.post('/api/upload', upload.array('images', 10), async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: 'No files uploaded' });
     }
 
-    // Read file from disk
-    const imageBuffer = fs.readFileSync(req.file.path);
-    const base64Image = imageBuffer.toString('base64');
+    const uploadedImages = [];
 
-    // Upload to imgBB using form-data
-    const form = new FormData();
-    form.append('image', base64Image);
-    form.append('key', process.env.IMGBB_API_KEY);
+    // Process each file
+    for (const file of req.files) {
+      try {
+        // Read file from disk
+        const imageBuffer = fs.readFileSync(file.path);
+        const base64Image = imageBuffer.toString('base64');
 
-    const response = await axios.post('https://api.imgbb.com/1/upload', form, {
-      headers: form.getHeaders()
-    });
+        // Upload to imgBB using form-data
+        const form = new FormData();
+        form.append('image', base64Image);
+        form.append('key', process.env.IMGBB_API_KEY);
 
-    // Extract image data from response
-    const imageData = {
-      id: response.data.data.id,
-      url: response.data.data.url,
-      filename: req.file.originalname,
-      uploadedAt: new Date().toISOString(),
-      deleteUrl: response.data.data.delete_url
-    };
+        const response = await axios.post('https://api.imgbb.com/1/upload', form, {
+          headers: form.getHeaders()
+        });
 
-    // Store in memory for retrieval
-    images.push(imageData);
+        // Extract image data from response
+        const imageData = {
+          id: response.data.data.id,
+          url: response.data.data.url,
+          filename: file.originalname,
+          uploadedAt: new Date().toISOString(),
+          deleteUrl: response.data.data.delete_url
+        };
 
-    // Clean up temporary file
-    fs.unlinkSync(req.file.path);
+        // Store in memory for retrieval
+        images.push(imageData);
+        uploadedImages.push(imageData);
+
+        // Clean up temporary file
+        fs.unlinkSync(file.path);
+      } catch (fileError) {
+        console.error(`Error uploading file ${file.originalname}:`, fileError.message);
+        // Continue with next file if one fails
+        if (fs.existsSync(file.path)) {
+          fs.unlinkSync(file.path);
+        }
+      }
+    }
+
+    if (uploadedImages.length === 0) {
+      return res.status(500).json({ error: 'Failed to upload any images' });
+    }
 
     res.json({
       success: true,
-      message: 'Image uploaded successfully',
-      image: imageData,
+      message: `Successfully uploaded ${uploadedImages.length} image(s)`,
+      images: uploadedImages,
+      total: uploadedImages.length
     });
   } catch (error) {
-    // Clean up temporary file on error
-    if (req.file && fs.existsSync(req.file.path)) {
-      fs.unlinkSync(req.file.path);
+    // Clean up temporary files on error
+    if (req.files) {
+      req.files.forEach(file => {
+        if (fs.existsSync(file.path)) {
+          fs.unlinkSync(file.path);
+        }
+      });
     }
 
     console.error('Upload error:', error.message);
     res.status(500).json({ 
-      error: error.message || 'Failed to upload image'
+      error: error.message || 'Failed to upload images'
     });
   }
 });

@@ -10,7 +10,14 @@
 .upload-container h2 {
   margin-top: 0;
   color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.upload-hint {
+  font-size: 0.9rem;
+  color: #666;
   margin-bottom: 1.5rem;
+  margin-top: 0;
 }
 
 .file-input-wrapper {
@@ -35,6 +42,43 @@
 
 .file-label:hover {
   background: #efefef;
+}
+
+.file-list {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.file-list .file-count {
+  margin: 0 0 0.5rem 0;
+  font-weight: bold;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.file-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file-list li {
+  padding: 0.5rem;
+  background: white;
+  margin-bottom: 0.5rem;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-list li:last-child {
+  margin-bottom: 0;
 }
 
 .upload-btn {
